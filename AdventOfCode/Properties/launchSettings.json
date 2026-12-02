@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Test Last": {
+      "commandName": "Project",
+      "commandLineArgs": "latest --example"
+    }
+  }
+}

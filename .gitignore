@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Session cookie for input downloads.
+.aoc-session
+
+# The Advent of Code author asks people not to publish puzzle inputs or puzzle text.
+inputs/**/*.txt

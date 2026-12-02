@@ -1,0 +1,14 @@
+{
+  // Selectors: "all", "latest", "2025", "2025/3" or "2025/3/2" (year/day/part).
+  // A part runs if it matches one "include" selector and no "exclude" selector.
+  // Selectors on the command line replace both lists.
+  "include": ["latest"],
+  "exclude": [],
+
+  // Get a missing real input from adventofcode.com.
+  // This needs the AOC_SESSION variable or a .aoc-session file in the repository root.
+  "downloadMissingInput": false,
+
+  // Email or repository URL for the User-Agent header. The site author asks for this.
+  "contact": ""
+}
