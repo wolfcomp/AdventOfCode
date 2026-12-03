@@ -1,17 +1,11 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AdventOfCode.Framework;
 
 public sealed class RunSettings
 {
     public const string FileName = "aoc.settings.json";
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
 
     public List<string> Include { get; set; } = ["latest"];
     public List<string> Exclude { get; set; } = [];
@@ -25,6 +19,14 @@ public sealed class RunSettings
             return new RunSettings();
         }
         using var stream = File.OpenRead(path);
-        return JsonSerializer.Deserialize<RunSettings>(stream, JsonOptions) ?? new RunSettings();
+        return JsonSerializer.Deserialize(stream, RunSettingsJsonContext.Default.RunSettings) ?? new RunSettings();
     }
 }
+
+// Native AOT cannot use reflection-based JSON, thus the serializer code comes from the source generator.
+[JsonSourceGenerationOptions(
+    PropertyNameCaseInsensitive = true,
+    ReadCommentHandling = JsonCommentHandling.Skip,
+    AllowTrailingCommas = true)]
+[JsonSerializable(typeof(RunSettings))]
+internal sealed partial class RunSettingsJsonContext : JsonSerializerContext;

@@ -6,6 +6,7 @@ public sealed class PuzzleAttribute(int year, int day, string title = "") : Attr
     public int Year { get; } = year;
     public int Day { get; } = day;
     public string Title { get; } = title;
+    public string Variant { get; set; } = "";
 }
 
 public readonly record struct PuzzleId(int Year, int Day)

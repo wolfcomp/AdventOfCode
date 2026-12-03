@@ -8,11 +8,14 @@ public sealed record PuzzleInput(string Text, string? Expected);
 /// <summary>
 /// Reads inputs from <c>inputs/&lt;year&gt;/dayDD.txt</c>. Example inputs are <c>dayDD.example.txt</c>,
 /// or <c>dayDD.example2.txt</c> when part 2 has a different example.
-/// The last line of an example file holds the expected answers as <c>part1|part2</c>.
-/// In <c>dayDD.example2.txt</c>, the last line holds only the part 2 answer.
+/// An example file can hold more than one case. Put a <c>---</c> line between two cases.
+/// The last line of each case holds the expected answers as <c>part1|part2</c>.
+/// In <c>dayDD.example2.txt</c>, the last line of each case holds only the part 2 answer.
 /// </summary>
 public sealed class InputStore(string root, RunSettings settings)
 {
+    // Blank lines cannot separate cases, because many puzzle inputs contain blank lines.
+    private const string CaseSeparator = "---";
     private const string SessionFileName = ".aoc-session";
     private const string SessionVariable = "AOC_SESSION";
 
@@ -34,7 +37,7 @@ public sealed class InputStore(string root, RunSettings settings)
         return File.Exists(partExample) ? partExample : Path.Combine(folder, $"day{id.Day:00}.example.txt");
     }
 
-    public async Task<PuzzleInput> LoadAsync(PuzzleId id, int part, bool example)
+    public async Task<IReadOnlyList<PuzzleInput>> LoadAsync(PuzzleId id, int part, bool example)
     {
         var path = PathFor(id, part, example);
         if (!File.Exists(path))
@@ -47,13 +50,39 @@ public sealed class InputStore(string root, RunSettings settings)
         }
 
         var text = Normalize(await File.ReadAllTextAsync(path));
-        return example
-            ? SplitExample(text, part, path.EndsWith($".example{part}.txt", StringComparison.Ordinal))
-            : new PuzzleInput(text, null);
+        if (!example)
+        {
+            return [new PuzzleInput(text, null)];
+        }
+
+        var isPartFile = path.EndsWith($".example{part}.txt", StringComparison.Ordinal);
+        return SplitCases(text)
+            .Select(c => c.Trim('\n'))
+            .Where(c => c.Length > 0)
+            .Select(c => SplitExample(c, part, isPartFile))
+            .ToList();
     }
 
     // Editors on Windows can save CRLF, and most puzzles split on "\n" and do not expect a final empty line.
     private static string Normalize(string text) => text.ReplaceLineEndings("\n").TrimEnd('\n');
+
+    private static IEnumerable<string> SplitCases(string text)
+    {
+        var lines = new List<string>();
+        foreach (var line in text.Split('\n'))
+        {
+            if (line.Trim() == CaseSeparator)
+            {
+                yield return string.Join('\n', lines);
+                lines.Clear();
+            }
+            else
+            {
+                lines.Add(line);
+            }
+        }
+        yield return string.Join('\n', lines);
+    }
 
     private static PuzzleInput SplitExample(string text, int part, bool isPartFile)
     {
