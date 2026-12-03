@@ -3,10 +3,28 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>AdventOfCode</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <IlcInstructionSet>native</IlcInstructionSet>
   </PropertyGroup>
 
   <ItemGroup>
     <Using Include="AdventOfCode.Framework" />
   </ItemGroup>
+
+  <ItemGroup>
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+  </ItemGroup>
+
+  <Target Name="PublishAotAfterBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(_IsPublishing)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="NoBuild=true;_IsPublishing=true" />
+  </Target>
+
+  <Target Name="RunAotExecutable" BeforeTargets="ComputeRunArguments" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <RunCommand>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(AssemblyName).exe'))</RunCommand>
+    </PropertyGroup>
+  </Target>
 
 </Project>
