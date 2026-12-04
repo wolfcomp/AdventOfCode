@@ -8,8 +8,6 @@ namespace AdventOfCode.Solutions.Y2026;
 [Puzzle(2026, 2)]
 public sealed class Day02 : ISolution
 {
-    public static char[] pattern = ['r', 'o', 'y', 'g', 'b', 'v', 'r', 'o', 'y', 'g', 'b', 'v'];
-
     // The lowest set bit gives the saving, thus the bit order must agree with the pattern order.
     private const int Orange = 1 << 0;
     private const int Yellow = 1 << 1;
